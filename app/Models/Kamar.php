@@ -9,10 +9,11 @@ class Kamar extends Model
     protected $primaryKey = 'id_kamar';
 
     protected $fillable = [
-        'no_kamar',
-        'tipe_kamar',
-        'harga_per_malam',
-        'status_kamar',
+    'no_kamar',
+    'tipe_kamar',
+    'harga_per_malam',
+    'status_kamar',
+    'gambar',
     ];
 
     public function reservasis()

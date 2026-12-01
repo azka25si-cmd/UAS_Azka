@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kamar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class KamarController extends Controller
 {
@@ -31,9 +32,16 @@ class KamarController extends Controller
             'tipe_kamar' => 'required|string',
             'harga_per_malam' => 'required|numeric',
             'status_kamar' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        Kamar::create($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('kamars', 'public');
+        }
+
+        Kamar::create($data);
         return redirect()->route('admin.kamars.index')->with('success', 'Kamar berhasil ditambahkan.');
     }
 
@@ -52,15 +60,32 @@ class KamarController extends Controller
             'tipe_kamar' => 'required|string',
             'harga_per_malam' => 'required|numeric',
             'status_kamar' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $kamar->update($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('gambar')) {
+            // Hapus gambar lama jika ada
+            if ($kamar->gambar && Storage::disk('public')->exists($kamar->gambar)) {
+                Storage::disk('public')->delete($kamar->gambar);
+            }
+            $data['gambar'] = $request->file('gambar')->store('kamars', 'public');
+        }
+
+        $kamar->update($data);
         return redirect()->route('admin.kamars.index')->with('success', 'Kamar berhasil diperbarui.');
     }
 
     public function destroy(Kamar $kamar)
     {
         abort_if(!auth('admin')->check(), 403, 'Akses hanya untuk admin.');
+
+        // Hapus gambar jika ada
+        if ($kamar->gambar && Storage::disk('public')->exists($kamar->gambar)) {
+            Storage::disk('public')->delete($kamar->gambar);
+        }
+
         $kamar->delete();
         return redirect()->route('admin.kamars.index')->with('success', 'Kamar berhasil dihapus.');
     }
@@ -106,3 +131,4 @@ class KamarController extends Controller
         return view('kamars.show', compact('kamar'));
     }
 }
+   

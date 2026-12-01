@@ -11,7 +11,7 @@
 
     <div class="card">
         <div class="card-body">
-            <form action="{{ route('admin.kamars.store') }}" method="POST">
+            <form action="{{ route('admin.kamars.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -39,6 +39,16 @@
                             <option value="terisi">Terisi</option>
                             <option value="perawatan">Perawatan</option>
                         </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Gambar Kamar</label>
+                        <input type="file" name="gambar" class="form-control @error('gambar') is-invalid @enderror" accept="image/*">
+                        @error('gambar')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if($errors->has('gambar'))
+                            <small class="text-muted d-block mt-1">Format: JPG, JPEG, PNG (maks. 2MB)</small>
+                        @endif
                     </div>
                 </div>
                 <div class="mt-4">

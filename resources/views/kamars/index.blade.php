@@ -48,6 +48,13 @@
             @foreach($kamars as $kamar)
                 <div class="col">
                     <div class="card h-100 shadow-sm">
+                        @if($kamar->gambar)
+                            <img src="{{ asset('storage/'.$kamar->gambar) }}" class="card-img-top" alt="{{ $kamar->no_kamar }}" style="height: 200px; object-fit: cover;">
+                        @else
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-muted">Tidak ada gambar</span>
+                            </div>
+                        @endif
                         <div class="card-body">
                             <h5 class="card-title">Kamar {{ $kamar->no_kamar }}</h5>
                             <p class="card-text">

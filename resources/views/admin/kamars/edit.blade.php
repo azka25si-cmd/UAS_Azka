@@ -11,7 +11,7 @@
 
     <div class="card">
         <div class="card-body">
-            <form action="{{ route('admin.kamars.update', $kamar->id_kamar) }}" method="POST">
+            <form action="{{ route('admin.kamars.update', $kamar->id_kamar) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="row g-3">
@@ -40,6 +40,19 @@
                             <option value="terisi" {{ old('status_kamar', $kamar->status_kamar) === 'terisi' ? 'selected' : '' }}>Terisi</option>
                             <option value="perawatan" {{ old('status_kamar', $kamar->status_kamar) === 'perawatan' ? 'selected' : '' }}>Perawatan</option>
                         </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Gambar Kamar</label>
+                        <input type="file" name="gambar" class="form-control @error('gambar') is-invalid @enderror" accept="image/*">
+                        @error('gambar')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @if($kamar->gambar)
+                            <div class="mt-2">
+                                <img src="{{ asset('storage/'.$kamar->gambar) }}" alt="Gambar saat ini" width="150" class="border rounded">
+                                <small class="text-muted d-block mt-1">Gambar saat ini</small>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 <div class="mt-4">
