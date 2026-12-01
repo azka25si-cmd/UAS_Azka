@@ -10,12 +10,20 @@
         <!-- Judul & Filter -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
-                <h2 class="fw-bold mb-1" style="color: #245c45;">Laporan Reservasi</h2>
-                <p class="text-muted mb-0">
-                    Lihat statistik dan detail reservasi dalam rentang tanggal tertentu.
-                </p>
-            </div>
-        </div>
+        <h2 class="fw-bold mb-1" style="color: #245c45;">Laporan Reservasi</h2>
+        <p class="text-muted mb-0">
+            Lihat statistik dan detail reservasi dalam rentang tanggal tertentu.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+        </a>
+        <a href="{{ route('admin.laporan.export', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-success">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+    </div>
+</div>
 
         <!-- Filter Tanggal -->
         <div class="card mb-4 border-0" style="background: #f7f5ed; border-radius: 14px;">
