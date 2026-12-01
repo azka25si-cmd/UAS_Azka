@@ -87,40 +87,24 @@
                 </ul>
                 <ul class="navbar-nav mb-2 mb-lg-0">
                     @if(auth('web')->check())
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle me-1"></i>{{ auth('web')->user()->nama_lengkap }}
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('reservasi.show', auth('web')->user()->reservasis()->latest()->first()?->id_reservasi ?? '#') }}">Reservasi Saya</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><form method="POST" action="{{ route('user.logout') }}" class="d-inline">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>{{ auth('web')->user()->nama_lengkap }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ route('user.profile.edit') }}">
+                                <i class="bi bi-person me-1"></i> Profil Saya
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ route('reservasi.show', auth('web')->user()->reservasis()->latest()->first()?->id_reservasi ?? '#') }}">
+                                <i class="bi bi-calendar-check me-1"></i> Reservasi Saya</a></li>
+                                 <li><hr class="dropdown-divider"></li>
+                                 <li><form method="POST" action="{{ route('user.logout') }}" class="d-inline">
                                     @csrf
                                     <button type="submit" class="dropdown-item text-danger">Keluar</button>
                                 </form></li>
                             </ul>
                         </li>
-                    @elseif(auth('admin')->check())
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-badge me-1"></i>{{ auth('admin')->user()->nama_admin }}
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Dashboard Admin</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><form method="POST" action="{{ route('admin.logout') }}" class="d-inline">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item text-danger">Keluar</button>
-                                </form></li>
-                            </ul>
-                        </li>
-                    @else
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}">
-                                <i class="bi bi-box-arrow-right me-1"></i>Masuk
-                            </a>
-                        </li>
-                    @endif
+                        @endif
                 </ul>
             </div>
         </div>

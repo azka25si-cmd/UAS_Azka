@@ -69,5 +69,9 @@
 
             // Pembayaran
             Route::get('/pembayaran/{reservasi}', [PembayaranController::class, 'create'])->name('pembayaran.create');
-        Route::post('/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
+            Route::post('/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
+
+            // Profil pelanggan
+            Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('user.profile.edit');
+            Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('user.profile.update');
     });
