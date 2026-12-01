@@ -21,7 +21,7 @@ class DashboardController extends Controller
     public function user()
     {
         $user       = auth('web')->user();
-        $reservasis = $user->reservasis()->with(['kamar', 'pembayaran'])
+        $reservasis = $user->reservasis()->with(['kamar', 'pembayarans'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 use App\Models\Pembayaran;
 use App\Models\Reservasi;
 use Illuminate\Http\Request;
+use App\Mail\PaymentVerified;
+use Illuminate\Support\Facades\Mail;
 
 class PembayaranController extends Controller
 {
@@ -87,10 +89,11 @@ class PembayaranController extends Controller
             $reservasi->update(['status_reservasi' => 'menunggu']);
         }
 
-        return redirect()->route('admin.pembayarans.index')
-            ->with('success', 'Pembayaran diverifikasi.');
+         Mail::to($reservasi->user->email)->send(new PaymentVerified($reservasi, $pembayaran));
+         return redirect()
+         ->route('admin.pembayarans.index')
+         ->with('success', 'Pembayaran diverifikasi. Email notifikasi telah dikirim ke pelanggan.');
     }
-
     private function authorizePembayaran(Reservasi $reservasi)
     {
         if ($reservasi->id_user != auth('web')->id()) {

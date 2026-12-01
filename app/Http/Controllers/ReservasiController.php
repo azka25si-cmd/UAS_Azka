@@ -5,6 +5,8 @@ use App\Models\Kamar;
 use App\Models\Reservasi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Mail\ReservationConfirmed;
+use Illuminate\Support\Facades\Mail;
 
 class ReservasiController extends Controller
 {
@@ -55,9 +57,11 @@ class ReservasiController extends Controller
             'status_reservasi'   => 'menunggu',
         ]);
 
+        Mail::to($reservasi->user->email)->send
+        (new ReservationConfirmed($reservasi));
         return redirect()
             ->route('pembayaran.create', $reservasi->id_reservasi)
-            ->with('success', 'Reservasi berhasil dibuat. Silakan lakukan pembayaran.');
+            ->with('success', 'Reservasi berhasil dibuat. Email konfirmasi telah dikirim. Silakan lakukan pembayaran.');
     }
 
     // Menampilkan detail reservasi pelanggan
