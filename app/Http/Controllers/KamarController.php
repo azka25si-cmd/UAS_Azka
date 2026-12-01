@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Kamar;
@@ -65,12 +66,38 @@ class KamarController extends Controller
     }
 
     // === UNTUK PELANGGAN ===
-    public function index()
+    public function index(Request $request)
     {
         abort_if(!auth('web')->check(), 403, 'Akses hanya untuk pelanggan.');
 
-        $kamars = Kamar::where('status_kamar', 'tersedia')->get();
-        return view('kamars.index', compact('kamars'));
+        $query = Kamar::where('status_kamar', 'tersedia');
+
+        // Filter tipe kamar
+        if ($request->filled('tipe_kamar')) {
+            $query->where('tipe_kamar', $request->tipe_kamar);
+        }
+
+        // Filter tanggal ketersediaan (hindari double booking)
+        if ($request->filled('tgl_checkin') && $request->filled('tgl_checkout')) {
+            $query->whereNotIn('id_kamar', function ($subQuery) use ($request) {
+                $subQuery->select('id_kamar')
+                    ->from('reservasis')
+                    ->where('status_reservasi', '!=', 'dibatalkan')
+                    ->where(function ($q) use ($request) {
+                        $q->whereBetween('tgl_checkin', [$request->tgl_checkin, $request->tgl_checkout])
+                          ->orWhereBetween('tgl_checkout', [$request->tgl_checkin, $request->tgl_checkout])
+                          ->orWhere(function ($q2) use ($request) {
+                              $q2->where('tgl_checkin', '<=', $request->tgl_checkin)
+                                 ->where('tgl_checkout', '>=', $request->tgl_checkout);
+                          });
+                    });
+            });
+        }
+
+        $kamars = $query->get();
+        $tipeKamar = Kamar::distinct()->pluck('tipe_kamar');
+
+        return view('kamars.index', compact('kamars', 'tipeKamar'));
     }
 
     public function show(Kamar $kamar)
