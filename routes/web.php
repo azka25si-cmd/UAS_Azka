@@ -42,7 +42,8 @@ Route::middleware('admin.guard:admin')->prefix('admin')->name('admin.')->group(f
     Route::get('/reservasis/{reservasi}', [ReservasiController::class, 'adminShow'])->name('reservasis.show');    
 
     // Laporan
-    //Route::get('/laporan', [\App\Http\Controllers\LaporanController::class, 'index'])->name('laporan');
+    Route::get('/laporan', [\App\Http\Controllers\LaporanController::class, 'index'])->name('laporan');
+    
 });
 
 // === PELANGGAN ROUTES ===
