@@ -139,13 +139,12 @@ class ReservasiController extends Controller
     // Menampilkan seluruh reservasi untuk admin
     public function adminIndex()
     {
-        $reservasis = Reservasi::with([
-            'user',
-            'kamar',
-            'pembayarans',
-        ])
-            ->latest()
-            ->get();
+        abort_if(! auth('admin')->check(), 403, 'Akses hanya untuk admin.');
+
+        $reservasis = Reservasi::with(['user', 'kamar', 'pembayarans'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
         return view('admin.reservasis.index', compact('reservasis'));
     }
 
@@ -182,7 +181,7 @@ class ReservasiController extends Controller
         return redirect()->route('admin.reservasis.index')
             ->with('success', 'Status reservasi diperbarui.');
     }
-    
+
     // Menampilkan detail reservasi untuk admin
     public function adminShow(Reservasi $reservasi)
     {

@@ -48,15 +48,17 @@ class PembayaranController extends Controller
             ->with('success', 'Bukti pembayaran berhasil diupload. Tunggu verifikasi admin.');
     }
 
-    public function adminIndex()
+    public function adminIndex() 
     {
-        $pembayarans = Pembayaran::with([
-            'reservasi.user',
-            'reservasi.kamar',
-        ])->latest()->get();
+        abort_if(! auth('admin')->check(), 403, 'Akses hanya untuk admin.');
+
+        $pembayarans = Pembayaran::with(['reservasi.user', 'reservasi.kamar'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
 
         return view('admin.pembayarans.index', compact('pembayarans'));
     }
+
     public function verifikasi(Request $request, Pembayaran $pembayaran)
     {
         $request->validate([
