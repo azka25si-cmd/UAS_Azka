@@ -1,11 +1,11 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Mail\ReservationConfirmed;
 use App\Models\Kamar;
 use App\Models\Reservasi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Mail\ReservationConfirmed;
 use Illuminate\Support\Facades\Mail;
 
 class ReservasiController extends Controller
@@ -58,7 +58,7 @@ class ReservasiController extends Controller
         ]);
 
         Mail::to($reservasi->user->email)->send
-        (new ReservationConfirmed($reservasi));
+            (new ReservationConfirmed($reservasi));
         return redirect()
             ->route('pembayaran.create', $reservasi->id_reservasi)
             ->with('success', 'Reservasi berhasil dibuat. Email konfirmasi telah dikirim. Silakan lakukan pembayaran.');
@@ -198,6 +198,44 @@ class ReservasiController extends Controller
         ]);
 
         return view('admin.reservasis.show', compact('reservasi'));
+    }
+    // Check-in tamu (admin)
+    public function checkIn(Request $request, Reservasi $reservasi)
+    {
+        abort_if(! auth('admin')->check(), 403, 'Akses hanya untuk admin.');
+
+        if ($reservasi->status_reservasi !== 'dikonfirmasi') {
+            return back()->withErrors(['error' => 'Reservasi harus sudah dikonfirmasi sebelum check-in.']);
+        }
+
+        $reservasi->update(['status_reservasi' => 'checkin']);
+
+        return back()->with('success', 'Tamu sudah check-in.');
+    }
+
+    // Check-out tamu (admin)
+    public function checkOut(Request $request, Reservasi $reservasi)
+    {
+        abort_if(! auth('admin')->check(), 403, 'Akses hanya untuk admin.');
+
+        if ($reservasi->status_reservasi !== 'checkin') {
+            return back()->withErrors(['error' => 'Tamu harus sudah check-in sebelum check-out.']);
+        }
+
+        $reservasi->update(['status_reservasi' => 'selesai']);
+
+        // Kembalikan kamar ke tersedia jika tidak ada reservasi aktif lain
+        $kamar    = $reservasi->kamar;
+        $adaAktif = Reservasi::where('id_kamar', $kamar->id_kamar)
+            ->where('id_reservasi', '!=', $reservasi->id_reservasi)
+            ->whereIn('status_reservasi', ['menunggu', 'dikonfirmasi', 'checkin'])
+            ->exists();
+
+        if (! $adaAktif) {
+            $kamar->update(['status_kamar' => 'tersedia']);
+        }
+
+        return back()->with('success', 'Tamu sudah check-out. Kamar kembali tersedia.');
     }
     // Memeriksa kepemilikan reservasi
     private function authorizeReservasi(Reservasi $reservasi)

@@ -57,6 +57,24 @@
                                  color: {{ $statusReservasi[1] }};">
                         {{ ucfirst($reservasi->status_reservasi) }}
                     </span>
+
+                    @if($reservasi->status_reservasi === 'dikonfirmasi')
+                        <form action="{{ route('admin.reservasis.checkin', $reservasi->id_reservasi) }}" method="POST" class="d-inline mt-2">
+                            @csrf
+                            <button type="submit" class="btn btn-warning btn-sm"
+                                    onclick="return confirm('Yakin tamu sudah check-in?')">
+                                <i class="bi bi-door-open me-1"></i> Check-in
+                            </button>
+                        </form>
+                    @elseif($reservasi->status_reservasi === 'checkin')
+                        <form action="{{ route('admin.reservasis.checkout', $reservasi->id_reservasi) }}" method="POST" class="d-inline mt-2">
+                            @csrf
+                            <button type="submit" class="btn btn-success btn-sm"
+                                    onclick="return confirm('Yakin tamu sudah check-out?')">
+                                <i class="bi bi-door-closed me-1"></i> Check-out
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>
