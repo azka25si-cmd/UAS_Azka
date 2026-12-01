@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 use App\Models\Pembayaran;
 use App\Models\Reservasi;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class PembayaranController extends Controller
 {
@@ -18,9 +17,9 @@ class PembayaranController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'id_reservasi' => 'required|exists:reservasis,id_reservasi',
-            'tgl_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
+            'id_reservasi'   => 'required|exists:reservasis,id_reservasi',
+            'tgl_bayar'      => 'required|date',
+            'jumlah_bayar'   => 'required|numeric|min:1',
             'bukti_transfer' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -36,11 +35,11 @@ class PembayaranController extends Controller
 
         // Simpan data pembayaran
         Pembayaran::create([
-            'id_reservasi' => $reservasi->id_reservasi,
-            'id_admin' => null,
-            'tgl_bayar' => $request->tgl_bayar,
-            'jumlah_bayar' => $request->jumlah_bayar,
-            'bukti_transfer' => $path,
+            'id_reservasi'      => $reservasi->id_reservasi,
+            'id_admin'          => null,
+            'tgl_bayar'         => $request->tgl_bayar,
+            'jumlah_bayar'      => $request->jumlah_bayar,
+            'bukti_transfer'    => $path,
             'status_pembayaran' => 'menunggu',
         ]);
 
@@ -53,35 +52,41 @@ class PembayaranController extends Controller
     {
         $pembayarans = Pembayaran::with([
             'reservasi.user',
-            'reservasi.kamar'
+            'reservasi.kamar',
         ])->latest()->get();
 
         return view('admin.pembayarans.index', compact('pembayarans'));
     }
-
     public function verifikasi(Request $request, Pembayaran $pembayaran)
     {
         $request->validate([
             'status_pembayaran' => 'required|in:diterima,ditolak',
         ]);
 
-        DB::transaction(function () use ($request, $pembayaran) {
+        $statusLama = $pembayaran->status_pembayaran;
+        $statusBaru = $request->status_pembayaran;
+        $reservasi  = $pembayaran->reservasi;
+        $kamar      = $reservasi->kamar;
 
-            $pembayaran->update([
-                'status_pembayaran' => $request->status_pembayaran,
-                'id_admin' => auth('admin')->id(),
-            ]);
+        $pembayaran->update([
+            'status_pembayaran' => $statusBaru,
+            'id_admin'          => auth('admin')->id(),
+            'tgl_bayar'         => $request->tgl_bayar ?? $pembayaran->tgl_bayar,
+        ]);
 
-            if ($request->status_pembayaran === 'diterima') {
-                $pembayaran->reservasi->update([
-                    'status_reservasi' => 'dikonfirmasi'
-                ]);
-            }
-        });
+        // Jika pembayaran diterima, ubah status reservasi jadi dikonfirmasi
+        if ($statusBaru === 'diterima' && $statusLama !== 'diterima') {
+            $reservasi->update(['status_reservasi' => 'dikonfirmasi']);
+            $kamar->update(['status_kamar' => 'terisi']);
+        }
 
-        return redirect()
-            ->route('admin.pembayarans.index')
-            ->with('success', 'Pembayaran berhasil diverifikasi.');
+        // Jika pembayaran ditolak, kembalikan reservasi ke menunggu
+        if ($statusBaru === 'ditolak' && $statusLama !== 'ditolak') {
+            $reservasi->update(['status_reservasi' => 'menunggu']);
+        }
+
+        return redirect()->route('admin.pembayarans.index')
+            ->with('success', 'Pembayaran diverifikasi.');
     }
 
     private function authorizePembayaran(Reservasi $reservasi)

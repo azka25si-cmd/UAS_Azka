@@ -156,15 +156,33 @@ class ReservasiController extends Controller
             'status_reservasi' => 'required|in:menunggu,dikonfirmasi,dibatalkan,selesai',
         ]);
 
-        $reservasi->update([
-            'status_reservasi' => $request->status_reservasi,
-        ]);
+        $statusLama = $reservasi->status_reservasi;
+        $statusBaru = $request->status_reservasi;
+        $kamar      = $reservasi->kamar;
 
-        return redirect()
-            ->route('admin.reservasis.index')
-            ->with('success', 'Status reservasi berhasil diperbarui.');
+        $reservasi->update(['status_reservasi' => $statusBaru]);
+
+        // Auto-update status kamar
+        if ($statusLama !== $statusBaru) {
+            if ($statusBaru === 'dikonfirmasi' || $statusBaru === 'selesai') {
+                $kamar->update(['status_kamar' => 'terisi']);
+            } elseif ($statusBaru === 'dibatalkan') {
+                // Cek apakah ada reservasi aktif lain untuk kamar ini
+                $adaAktif = Reservasi::where('id_kamar', $kamar->id_kamar)
+                    ->where('id_reservasi', '!=', $reservasi->id_reservasi)
+                    ->whereIn('status_reservasi', ['menunggu', 'dikonfirmasi'])
+                    ->exists();
+
+                if (! $adaAktif) {
+                    $kamar->update(['status_kamar' => 'tersedia']);
+                }
+            }
+        }
+
+        return redirect()->route('admin.reservasis.index')
+            ->with('success', 'Status reservasi diperbarui.');
     }
-
+    
     // Menampilkan detail reservasi untuk admin
     public function adminShow(Reservasi $reservasi)
     {
