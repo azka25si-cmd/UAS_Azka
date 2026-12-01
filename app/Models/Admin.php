@@ -1,7 +1,9 @@
 <?php
 namespace App\Models;
 
+use App\Mail\PasswordReset;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\URL;
 
 class Admin extends Authenticatable
 {
@@ -37,5 +39,16 @@ class Admin extends Authenticatable
     public function getRouteKeyName(): string
     {
         return 'id_admin';
+    }
+
+    public function sendResetLinkNotification($token)
+    {
+        $url = URL::temporarySignedRoute(
+            'password.reset',
+            now()->addMinutes(60),
+            ['token' => $token]
+        );
+
+        Mail::to($this->email)->send(new PasswordReset($token, $this->email, 'admin'));
     }
 }

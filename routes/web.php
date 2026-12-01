@@ -20,6 +20,12 @@
         Route::post('/logout/admin', [AuthController::class, 'logoutAdmin'])->name('admin.logout');
         Route::post('/logout/user', [AuthController::class, 'logoutUser'])->name('user.logout');
 
+        // Forgot Password
+        Route::get('/password/forgot', [\App\Http\Controllers\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+        Route::post('/password/email', [\App\Http\Controllers\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+        Route::get('/password/reset/{token}', [\App\Http\Controllers\ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+        Route::post('/password/reset', [\App\Http\Controllers\ForgotPasswordController::class, 'reset'])->name('password.update');
+
         // === ADMIN ROUTES ===
         Route::middleware('admin.guard:admin')->prefix('admin')->name('admin.')->group(function () {
             Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
@@ -73,5 +79,5 @@
 
             // Profil pelanggan
             Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('user.profile.edit');
-            Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('user.profile.update');
+        Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('user.profile.update');
     });

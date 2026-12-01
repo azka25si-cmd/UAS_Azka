@@ -51,8 +51,11 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Masuk</button>
 
-                        <button type="submit" class="btn btn-primary w-100">Masuk</button>
+                        <div class="text-center">
+                            <a href="{{ route('password.request') }}" class="text-decoration-none small">Lupa password?</a>
+                        </div>
                     </form>
                 </div>
                 <div class="card-footer text-center py-3">
